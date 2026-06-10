@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTrack — School Results System</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="landing">
+    <div class="landing__brand">
+      <div class="brand-mark">ET</div>
+      <h1 class="brand-name">EduTrack</h1>
+      <p class="brand-tagline">School Results &amp; Finance Management</p>
+    </div>
+
+    <div class="role-grid">
+      <button class="role-card" onclick="navigate('admin.html')">
+        <span class="role-icon">🏫</span>
+        <span class="role-label">School Admin</span>
+        <span class="role-desc">Enter results, manage students &amp; fees</span>
+      </button>
+      <button class="role-card" onclick="navigate('portal.html')">
+        <span class="role-icon">🎓</span>
+        <span class="role-label">Student / Parent</span>
+        <span class="role-desc">View results &amp; fee balance by Student ID</span>
+      </button>
+    </div>
+
+    <p class="landing__footer">Demo credentials — Admin PIN: <strong>1234</strong> &nbsp;|&nbsp; Sample Student ID: <strong>STU001</strong></p>
+  </div>
+
+  <script>
+    function navigate(page) { window.location.href = page; }
+  </script>
+</body>
+</html>

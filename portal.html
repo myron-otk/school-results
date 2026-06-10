@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Portal — EduTrack</title>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+
+<div class="app">
+  <div class="topbar">
+    <button class="topbar__back" onclick="location.href='index.html'">← Back</button>
+    <span class="topbar__logo">EduTrack <span>Student Portal</span></span>
+  </div>
+
+  <div class="portal-wrap">
+    <!-- Search hero -->
+    <div class="search-hero">
+      <h2>View Your Results &amp; Fees</h2>
+      <p>Enter your Student ID to access your academic record and fee balance</p>
+      <div class="search-row">
+        <input type="text" id="searchId" placeholder="Student ID (e.g. STU001)"
+          onkeydown="if(event.key==='Enter') lookupStudent()"
+          style="text-transform:uppercase"/>
+        <button class="btn btn-primary btn-lg" onclick="lookupStudent()">Search</button>
+      </div>
+      <p style="color:rgba(255,255,255,.45);font-size:.78rem;margin-top:.6rem">Demo: STU001 · STU002 · STU003 · STU004 · STU005</p>
+    </div>
+
+    <!-- Error -->
+    <div id="notFound" class="alert alert-danger hidden">
+      Student ID not found. Please check and try again.
+    </div>
+
+    <!-- Results area -->
+    <div id="portalResults" class="hidden">
+
+      <!-- Student info bar -->
+      <div class="card" style="margin-bottom:1rem">
+        <div class="flex-between" style="flex-wrap:wrap;gap:.75rem">
+          <div>
+            <div style="font-size:1.15rem;font-weight:700" id="pStudentName"></div>
+            <div class="text-muted" id="pStudentMeta"></div>
+          </div>
+          <button class="btn btn-ghost btn-sm no-print" onclick="window.print()">🖨 Print Result Slip</button>
+        </div>
+      </div>
+
+      <!-- Term filter -->
+      <div class="card no-print" style="padding:.85rem 1.25rem;margin-bottom:1rem">
+        <div style="display:flex;gap:.75rem;align-items:center;flex-wrap:wrap">
+          <span style="font-size:.82rem;font-weight:600;color:var(--ink-muted)">Filter:</span>
+          <select id="pTermFilter" onchange="renderPortalResults()"
+            style="border:1.5px solid var(--border);border-radius:var(--radius);padding:.4rem .75rem;font-size:.85rem">
+            <option value="">All Terms</option>
+            <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+          </select>
+          <select id="pYearFilter" onchange="renderPortalResults()"
+            style="border:1.5px solid var(--border);border-radius:var(--radius);padding:.4rem .75rem;font-size:.85rem">
+          </select>
+        </div>
+      </div>
+
+      <!-- Academic results -->
+      <div id="academicSlip"></div>
+
+      <!-- Fee section -->
+      <div class="card" id="feeSlip">
+        <div class="card__title">💳 Fee Balance</div>
+        <div id="feeSlipBody"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — EduTrack</title>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+
+<!-- ── Lock screen ──────────────────────────────────────────── -->
+<div id="lockScreen" class="lock-screen">
+  <div class="lock-box">
+    <div class="brand-mark" style="margin:0 auto .75rem">ET</div>
+    <h2>Admin Access</h2>
+    <p>Enter your 4-digit PIN to continue</p>
+    <div class="field">
+      <input type="password" id="pinInput" maxlength="4" placeholder="••••" style="text-align:center;font-size:1.5rem;letter-spacing:.5rem"
+        onkeydown="if(event.key==='Enter') checkPin()"/>
+    </div>
+    <div id="pinError" class="alert alert-danger hidden">Incorrect PIN. Try again.</div>
+    <button class="btn btn-primary w-full btn-lg" onclick="checkPin()">Unlock</button>
+    <p class="text-muted mt-sm">Demo PIN: <strong>1234</strong></p>
+  </div>
+</div>
+
+<!-- ── App shell ─────────────────────────────────────────────── -->
+<div id="appShell" class="app hidden">
+  <div class="topbar">
+    <button class="topbar__back" onclick="location.href='index.html'">← Back</button>
+    <span class="topbar__logo">EduTrack <span>Admin Panel</span></span>
+    <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,.3)" onclick="lockAdmin()">Lock</button>
+  </div>
+
+  <!-- Stats bar -->
+  <div style="padding:1.25rem 1.5rem .5rem">
+    <div class="stat-row" id="statsRow"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs no-print">
+    <button class="tab-btn active" onclick="showTab('students',this)">Students</button>
+    <button class="tab-btn" onclick="showTab('results',this)">Enter Results</button>
+    <button class="tab-btn" onclick="showTab('publish',this)">Published Results</button>
+    <button class="tab-btn" onclick="showTab('fees',this)">Fees Manager</button>
+  </div>
+
+  <!-- ── TAB: Students ──────────────────────────────────────── -->
+  <div id="tab-students" class="tab-panel active">
+    <div class="card">
+      <div class="flex-between">
+        <div class="card__title">All Students</div>
+        <button class="btn btn-primary btn-sm" onclick="openStudentModal()">+ Add Student</button>
+      </div>
+      <div class="table-wrap mt-sm">
+        <table id="studentsTable">
+          <thead>
+            <tr><th>Student ID</th><th>Name</th><th>Class</th><th>Term Fee (TZS)</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Enter Results ─────────────────────────────────── -->
+  <div id="tab-results" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card__title">Enter / Update Result</div>
+        <div class="field">
+          <label>Student</label>
+          <select id="resStudent" onchange="loadStudentSubjects()"></select>
+        </div>
+        <div class="field">
+          <label>Subject</label>
+          <input type="text" id="resSubject" placeholder="e.g. Mathematics"/>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Marks Scored</label>
+            <input type="number" id="resMarks" min="0" placeholder="e.g. 72" oninput="calcGrade()"/>
+          </div>
+          <div class="field">
+            <label>Total Marks</label>
+            <input type="number" id="resTotal" value="100" min="1" oninput="calcGrade()"/>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Term</label>
+            <select id="resTerm">
+              <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Year</label>
+            <input type="number" id="resYear" value="2024" min="2020"/>
+          </div>
+        </div>
+        <div id="gradePreview" class="alert alert-info hidden">
+          Grade preview will appear here
+        </div>
+        <div class="flex-end">
+          <button class="btn btn-primary" onclick="saveResult()">Save Result</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">Results for Selected Student <span class="card__subtitle" id="resStudentName"></span></div>
+        <div class="field" style="max-width:200px">
+          <label>Filter Term</label>
+          <select id="filterTerm" onchange="renderResultsForStudent()">
+            <option value="">All Terms</option>
+            <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+          </select>
+        </div>
+        <div class="table-wrap" id="studentResultsTable"></div>
+        <div id="publishBtn" class="flex-end mt-sm hidden">
+          <button class="btn btn-success btn-sm" onclick="publishForStudent()">✓ Publish These Results</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Published Results ─────────────────────────────── -->
+  <div id="tab-publish" class="tab-panel">
+    <div class="card">
+      <div class="flex-between">
+        <div class="card__title">Published Class Results</div>
+        <div style="display:flex;gap:.6rem">
+          <select id="pubFilterClass" class="field" style="margin:0" onchange="renderPublished()">
+            <option value="">All Classes</option>
+          </select>
+          <select id="pubFilterTerm" style="border:1.5px solid var(--border);border-radius:var(--radius);padding:.4rem .75rem;font-size:.85rem" onchange="renderPublished()">
+            <option value="">All Terms</option>
+            <option>Term 1</option><option>Term 2</option><option>Term 3</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print</button>
+        </div>
+      </div>
+      <div id="publishedResults"></div>
+    </div>
+  </div>
+
+  <!-- ── TAB: Fees Manager ──────────────────────────────────── -->
+  <div id="tab-fees" class="tab-panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card__title">Record Payment</div>
+        <div class="field">
+          <label>Student</label>
+          <select id="feeStudent" onchange="renderFeePreview()"></select>
+        </div>
+        <div class="field">
+          <label>Amount Paid (TZS)</label>
+          <input type="number" id="feeAmount" min="0" placeholder="e.g. 50000" oninput="renderFeePreview()"/>
+        </div>
+        <div class="field">
+          <label>Payment Date</label>
+          <input type="date" id="feeDate"/>
+        </div>
+        <div class="field">
+          <label>Note (optional)</label>
+          <input type="text" id="feeNote" placeholder="e.g. First instalment"/>
+        </div>
+        <div class="flex-end">
+          <button class="btn btn-primary" onclick="savePayment()">Record Payment</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__title">Fee Summary <span class="card__subtitle" id="feeStudentName"></span></div>
+        <div id="feeSummaryBox"></div>
+        <div class="mt-md">
+          <div class="card__title" style="font-size:.85rem">Payment History</div>
+          <div id="feeHistoryTable" class="table-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__title">All Students — Fee Overview</div>
+      <div class="table-wrap">
+        <table id="allFeesTable">
+          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Term Fee</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Student Modal ─────────────────────────────────────────── -->
+<div id="studentModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;padding:1rem">
+  <div class="card" style="width:100%;max-width:440px;margin:0">
+    <div class="flex-between" style="margin-bottom:1rem">
+      <span class="card__title" style="margin:0" id="modalTitle">Add Student</span>
+      <button class="btn btn-ghost btn-sm" onclick="closeStudentModal()">✕</button>
+    </div>
+    <div class="field">
+      <label>Student ID</label>
+      <input type="text" id="stuId" placeholder="e.g. STU006"/>
+    </div>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="stuName" placeholder="e.g. Fatuma Ali"/>
+    </div>
+    <div class="field">
+      <label>Class ID</label>
+      <input type="text" id="stuClassId" placeholder="e.g. F1"/>
+    </div>
+    <div class="field">
+      <label>Class Name</label>
+      <input type="text" id="stuClassName" placeholder="e.g. Form 1 East"/>
+    </div>
+    <div class="field">
+      <label>Term Fee (TZS)</label>
+      <input type="number" id="stuFee" placeholder="e.g. 150000"/>
+    </div>
+    <input type="hidden" id="stuEditId"/>
+    <div id="stuError" class="alert alert-danger hidden"></div>
+    <div class="flex-end mt-sm">
+      <button class="btn btn-ghost" onclick="closeStudentModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStudent()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
